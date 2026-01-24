@@ -4,7 +4,7 @@ const db = mysql.createConnection({
     host: "localhost",
     user: "root",
     password: "",
-    database: "inventaris_db"
+    database: "inventaris_fix"
 });
 
 
@@ -31,16 +31,35 @@ exports.addBarang = (req, res) => {
 
 
 exports.updateBarang = (req, res) => {
-    const { id } = req.params;
-    const { kode_barang, nama_barang, kategori, satuan, stok } = req.body;
+  const { kode_barang, nama_barang, kategori, satuan, stok, status } = req.body;
+  const { id } = req.params;
 
-    const sql = `UPDATE barang SET kode_barang=?, nama_barang=?, kategori=?, satuan=?, stok=? WHERE id=?`;
+  const sql = `
+    UPDATE barang 
+    SET 
+      kode_barang = ?, 
+      nama_barang = ?, 
+      kategori = ?, 
+      satuan = ?, 
+      stok = ?, 
+      status = ?
+    WHERE id = ?
+  `;
 
-    db.query(sql, [kode_barang, nama_barang, kategori, satuan, stok, id], (err) => {
-        if (err) return res.status(500).json({ message: "Gagal edit barang", error: err });
-        res.json({ message: "Barang berhasil diperbarui" });
-    });
+  db.query(
+    sql,
+    [kode_barang, nama_barang, kategori, satuan, stok, status, id],
+    (err, result) => {
+      if (err) {
+        console.error(err);
+        return res.status(500).json({ message: "Gagal update barang" });
+      }
+
+      res.json({ message: "Barang berhasil diupdate" });
+    }
+  );
 };
+
 
 
 exports.deleteBarang = (req, res) => {

@@ -1,16 +1,36 @@
 const express = require("express");
 const router = express.Router();
+
+const authMiddleware = require("../middleware/authMiddleware");
+const roleMiddleware = require("../middleware/roleMiddleware");
+
 const controller = require("../controllers/barangcontrollers");
 
+// =======================
+// ROUTE BARANG (ROLE BASED)
+// =======================
 
-router.get("/", controller.getAllBarang);
+router.get("/", authMiddleware, controller.getAllBarang);
 
-router.post("/", controller.addBarang);
+router.post(
+    "/",
+    authMiddleware,
+    roleMiddleware("admin"),
+    controller.addBarang
+);
 
+router.put(
+    "/:id",
+    authMiddleware,
+    roleMiddleware("admin"),
+    controller.updateBarang
+);
 
-router.put("/:id", controller.updateBarang);
-
-
-router.delete("/:id", controller.deleteBarang);
+router.delete(
+    "/:id",
+    authMiddleware,
+    roleMiddleware("admin"),
+    controller.deleteBarang
+);
 
 module.exports = router;
